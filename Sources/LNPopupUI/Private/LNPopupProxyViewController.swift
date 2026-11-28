@@ -180,6 +180,10 @@ internal class LNPopupProxyViewController<Content, PopupContent> : UIHostingCont
 	}
 	
 	fileprivate var target: UIViewController {
+		if viewIfLoaded?.window == nil, let previousTarget {
+			return previousTarget
+		}
+		
 		let appropriateChild = self.appropriateChild
 		
 		let newTarget: UIViewController
@@ -254,7 +258,7 @@ internal class LNPopupProxyViewController<Content, PopupContent> : UIHostingCont
 		let handler : (Bool) -> Void = { animated in
 			let target = self.target
 			
-			if let previousTarget = self.previousTarget, target != previousTarget {
+			if let previousTarget = self.previousTarget, target != previousTarget, previousTarget.popupPresentationDelegate === self {
 				previousTarget.dismissPopupBar(animated: false)
 				previousTarget.popupBar.setValue(nil, forKey: "_barLayoutDelegate")
 			}
@@ -431,7 +435,7 @@ internal class LNPopupProxyViewController<Content, PopupContent> : UIHostingCont
 				target.popupBar.setValue(self, forKey: "_barLayoutDelegate")
 				let targetPresentationState: UIViewController.PopupPresentationState = UIViewController.PopupPresentationState(rawValue: target.value(forKeyPath: "ln_popupController.popupControllerTargetState") as! Int)!
 				
-				if targetPresentationState.rawValue >= UIViewController.PopupPresentationState.barPresented.rawValue {
+				if targetPresentationState.rawValue >= UIViewController.PopupPresentationState.barPresented.rawValue && target.popupContent === self.popupViewController {
 					if let isPopupOpen = newSmallState.isPopupOpen {
 						if isPopupOpen {
 							target.openPopup(animated: animated) {
