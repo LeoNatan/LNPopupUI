@@ -114,13 +114,6 @@ public extension View {
 		environment(\.popupBarMarqueeScrollEnabled, ^^enabled).environment(\.popupBarMarqueeRate, ^^scrollRate).environment(\.popupBarMarqueeDelay, ^^delay).environment(\.popupBarCoordinateMarqueeAnimations, ^^coordinateAnimations)
 	}
 	
-	/// Enables or disables outer shine on a floating popup bar.
-	///
-	/// Shine is only supported on iOS 26.0 and later.
-	func popupBarShineEnabled(_ enabled: Bool? = true) -> some View {
-		environment(\.popupBarShineEnabled, ^^enabled)
-	}
-	
 	/// Enables or disables the popup bar to automatically inherit its appearance from the bottom docking view, such as toolbar or tab bar.
 	///
 	/// - Parameter enabled: Inherit the appearance from the popup bar's docking view.
@@ -311,26 +304,7 @@ public extension View {
 	func popupBarCustomizer(_ customizer: @escaping (_ popupBar: LNPopupBar) -> Void) -> some View {
 		environment(\.popupBarCustomizer, ^^customizer)
 	}
-	
-	/// Controls whether the popup bar and popup content open over the entire split view, instead of a single column.
-	///
-	/// This has an effect only when the popup is opened in a view that is part of a `NavigationSplitView` column.
-	///
-	/// - Parameter opensOverSplitView: Open the popup over the entire split view.
-	func popupOpensOverSplitView(_ opensOverSplitView: Bool?) -> some View {
-		environment(\.popupOpensOverSplitView, ^^opensOverSplitView)
-	}
-	
-	/// Controls whether the popup bar avoids the primary column of the split view, so that it is displayed only over the secondary column.
-	///
-	/// This has an effect only when the popup is presented from a `NavigationSplitView`.
-	///
-	/// - Parameter avoidsPrimaryColumn: Avoid the primary column of the split view.
-	func popupBarAvoidsSplitViewPrimaryColumn(_ avoidsPrimaryColumn: Bool?) -> some View {
-		environment(\.popupBarAvoidsSplitViewPrimaryColumn, ^^avoidsPrimaryColumn)
-	}
-	
-	
+		
 	/// Adds an action to be performed when a value, created from a
 	/// popup bar layout proxy, changes.
 	///
@@ -643,7 +617,17 @@ public extension View {
 	func popupBarMinimizationEnabled(_ enabled: Bool?) -> some View {
 		popupBarInheritsBottomBarMetrics(enabled)
 	}
-	
+
+	/// Enables or disables outer shine on a floating popup bar.
+	///
+	/// Bar shine through this modifier is no longer supported on iOS 27. Instead, use `popupBarFloatingBackgroundEffect(_:)` with a `UIGlassEffect.shiny` effect.
+	///
+	/// Shine is only supported on iOS 26.0.
+	@available(iOS, introduced: 14.0, deprecated: 27.0, message: "Bar shine is no longer supported on iOS 27. Use popupBarFloatingBackgroundEffect(_:) with UIGlassEffect.shiny instead.")
+	func popupBarShineEnabled(_ enabled: Bool? = true) -> some View {
+		environment(\.popupBarShineEnabled, ^^enabled)
+	}
+
 	/// Enables or disables the popup bar extension under the safe area.
 	///
 	/// - Parameter enabled: Extend the popup bar under safe area.
