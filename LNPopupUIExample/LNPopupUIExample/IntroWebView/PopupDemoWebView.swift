@@ -30,6 +30,24 @@ struct WebView : UIViewRepresentable {
 
 let url = URL(string: "https://github.com/LeoNatan/LNPopupUI")!
 
+struct IntroVerticalBarBehaviorModifier: ViewModifier {
+	@ViewBuilder func body(content: Content) -> some View {
+#if !targetEnvironment(macCatalyst)
+#if canImport(UIKit, _version: 9127.0.85)
+		if #available(iOS 27.1, *) {
+			content.toolbarVerticalBehavior(.disabled)
+		} else {
+			content
+		}
+#else
+		content
+#endif
+#else
+		content
+#endif
+	}
+}
+
 struct PopupDemoWebView: View {
 	@Environment(\.font) var inheritedFont
 	
@@ -41,6 +59,7 @@ struct PopupDemoWebView: View {
 					.frame(maxWidth: .infinity, minHeight: geometry.safeAreaInsets.top, maxHeight: geometry.safeAreaInsets.top)
 			}
 			.ignoresSafeArea(.all)
+			.modifier(IntroVerticalBarBehaviorModifier())
 			.popupItem {
 				PopupItem(id: "intro", image: Image("AppIconPopupBar")) {
 					HStack {

@@ -221,11 +221,10 @@ struct SceneSelection: View {
 		.popup(isBarPresented: Binding.constant(true), popupContent: {
 			PopupDemoWebView()
 		})
-#if targetEnvironment(macCatalyst)
 		.popupCloseButtonPositioning(.leading)
+#if targetEnvironment(macCatalyst)
 		.popupCloseButtonStyle(.glass)
 #else
-		.popupCloseButtonStyle(.grabber)
 		.popupBarStyle(.floating)
 		.popupBarShineEnabled(ProcessInfo.processInfo.operatingSystemVersion.majorVersion < 27)
 #endif

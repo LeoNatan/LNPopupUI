@@ -59,7 +59,6 @@ struct SplitDemoView: View {
 	func globalSplitView() -> some View {
 		NavigationSplitView(columnVisibility: Binding.constant(.all), preferredCompactColumn: Binding.constant(.content)) {
 			SplitInnerView(title: "Sidebar", idx: 600, isGlobal: isGlobal, onDismiss: onDismiss)
-				.navigationSplitViewColumnWidth(min: 270, ideal: 320, max: 450)
 		} detail: {
 			SplitInnerView(title: "Detail", idx: 1, isGlobal: isGlobal, onDismiss: onDismiss)
 		}.navigationSplitViewStyle(.balanced)
@@ -69,10 +68,8 @@ struct SplitDemoView: View {
 	func fullSplitView() -> some View {
 		NavigationSplitView(columnVisibility: Binding.constant(.doubleColumn), preferredCompactColumn: Binding.constant(.content)) {
 			SplitInnerView(title: "Sidebar", idx: 600, isGlobal: isGlobal, onDismiss: onDismiss)
-				.navigationSplitViewColumnWidth(320)
 		} content: {
 			SplitInnerView(title: "Content", idx: 16, isGlobal: isGlobal, onDismiss: onDismiss)
-				.navigationSplitViewColumnWidth(320)
 		} detail: {
 			SplitInnerView(title: "Detail", idx: 1, isGlobal: isGlobal, onDismiss: onDismiss)
 		}.navigationSplitViewStyle(.balanced)

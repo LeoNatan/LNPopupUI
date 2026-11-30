@@ -77,7 +77,7 @@ struct DynamicBarContent: View {
 			} else {
 				NavigationSplitView(columnVisibility: Binding.constant(.all), preferredCompactColumn: Binding.constant(.detail)) {
 					paneContent(title: "Sidebar")
-						.navigationSplitViewColumnWidth(min: 270, ideal: 320, max: 400)
+						.containerBackground(.clear, for: .navigation)
 				} detail: {
 					NavigationStack {
 						paneContent(title: "Content", addToolbar: true)

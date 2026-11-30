@@ -11,6 +11,7 @@ import LNPopupUI
 import LNPopupController
 import LoremIpsum
 import SwiftUIIntrospect
+import MapKit
 
 extension NSParagraphStyle: @retroactive @unchecked Sendable {}
 
@@ -26,7 +27,9 @@ struct DemoToolbarModifier: ViewModifier {
 	let hideBarHandler: (() -> Void)?
 	
 	@Environment(\.colorScheme) var colorScheme
-	
+
+	@AppStorage(.duoBarButtonItemAxisBehavior, store: .settings) var duoBarButtonItemAxisBehavior: Int = 0
+
 	func body(content: Content) -> some View {
 		content
 			.toolbar {
@@ -50,6 +53,8 @@ struct DemoToolbarModifier: ViewModifier {
 						}
 					}
 					Spacer()
+				}
+				ToolbarItem(placement: .bottomBar) {
 					Button {
 						appearanceHandler?()
 					} label: {
@@ -71,6 +76,7 @@ struct DemoToolbarModifier: ViewModifier {
 						}
 					}
 				}
+				.duoAxisBehavior(duoBarButtonItemAxisBehavior)
 			}
 	}
 }
@@ -391,6 +397,83 @@ fileprivate let customizationParagraphStyle: NSParagraphStyle = {
 	return paragraphStyle
 }()
 
+struct DuoVerticalBarBehaviorModifier: ViewModifier {
+	@AppStorage var verticalBarBehavior: Int
+
+	init(_ setting: PopupSetting) {
+		_verticalBarBehavior = AppStorage(wrappedValue: 0, setting, store: .settings)
+	}
+
+	@ViewBuilder func body(content: Content) -> some View {
+#if !targetEnvironment(macCatalyst)
+#if canImport(UIKit, _version: 9127.0.85)
+		if #available(iOS 27.1, *) {
+			content.toolbarVerticalBehavior(verticalBarBehavior == UIVerticalBarBehavior.disabled.rawValue ? .disabled : .automatic)
+		} else {
+			content
+		}
+#else
+		content
+#endif
+#else
+		content
+#endif
+	}
+}
+
+struct DuoArrangementViewModifier: ViewModifier {
+	@AppStorage(.duoEmbedContentInArrangementView, store: .settings) var duoEmbedContentInArrangementView: Bool = false
+
+	@ViewBuilder func body(content: Content) -> some View {
+#if !targetEnvironment(macCatalyst)
+#if canImport(UIKit, _version: 9127.0.85)
+		if #available(iOS 27.1, *), duoEmbedContentInArrangementView {
+			ArrangementView {
+				content
+					.overlayArrangementEdge(.leading)
+			} secondary: {
+				Map()
+					.ignoresSafeArea()
+			}
+			.arrangementViewStyle(.overlay.axes(.horizontal))
+		} else {
+			content
+		}
+#else
+		content
+#endif
+#else
+		content
+#endif
+	}
+}
+
+extension ToolbarContent {
+	@ToolbarContentBuilder
+	func duoAxisBehavior(_ axisBehavior: Int) -> some ToolbarContent {
+#if !targetEnvironment(macCatalyst)
+#if canImport(UIKit, _version: 9127.0.85)
+		if #available(iOS 27.1, *) {
+			switch axisBehavior {
+			case UIBarButtonItem.AxisBehavior.horizontalOnly.rawValue:
+				self.axisBehavior(.horizontalOnly)
+			case UIBarButtonItem.AxisBehavior.verticalPreferred.rawValue:
+				self.axisBehavior(.verticalPreferred)
+			default:
+				self.axisBehavior(.automatic)
+			}
+		} else {
+			self
+		}
+#else
+		self
+#endif
+#else
+		self
+#endif
+	}
+}
+
 struct HapticFeedbackModifier: ViewModifier {
 	@AppStorage(.hapticFeedbackEnabled, store: .settings) var hapticFeedbackEnabled: Bool = true
 
@@ -594,12 +677,14 @@ struct PopupDemoViewModifier: ViewModifier {
 	@State var buttonShown = true
 	
 	func body(content: Content) -> some View {
-		content.popup(isBarPresented: isBarPresented, isPopupOpen: isPopupOpen, onOpen: {
+		content.modifier(DuoVerticalBarBehaviorModifier(.duoVerticalBarBehavior)).popup(isBarPresented: isBarPresented, isPopupOpen: isPopupOpen, onOpen: {
 			print("Opened")
 		}, onClose: {
 			print("Closed")
 		}) {
 			SafeAreaDemoView(demoContent: demoContent, colorSeed: "Popup", offset: [.grabber, .chevron].contains(closeButtonStyle), isPopupOpen: isPopupOpen)
+				.modifier(DuoArrangementViewModifier())
+				.modifier(DuoVerticalBarBehaviorModifier(.duoPopupContentVerticalBarBehavior))
 				.modifier(CustomTextLabelsModifier(demoContent: demoContent))
 				.popupImage(Image(transitionType == 2 ? "genre17" : "genre\(demoContent.imageNumber)"))
 				.popupProgress(0.5)
