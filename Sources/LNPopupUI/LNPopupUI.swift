@@ -388,6 +388,17 @@ public extension View {
 		environment(\.popupCloseButtonPositioning, ^^positioning)
 	}
 	
+	/// Explicitly sets the popup close button layout margins.
+	///
+	/// Set to `nil` to use the system layout.
+	///
+	/// - Note: Only set this in cases where the default system behavior is insufficient.
+	///
+	/// - Parameter margins: The popup close button layout margins.
+	func popupCloseButtonLayoutMargins(_ margins: NSDirectionalEdgeInsets?) -> some View {
+		environment(\.popupCloseButtonLayoutMargins, ^?margins)
+	}
+	
 	/// Enables or disables popup interaction haptic feedback.
 	///
 	/// - Parameters:
@@ -405,6 +416,17 @@ public extension View {
 	/// - Note: This does not disable popup image transitions.
 	func popupContentAllowsContentTransition(_ allows: Bool?) -> some View {
 		environment(\.popupContentAllowsContentTransition, ^^allows)
+	}
+	
+	/// Explicitly sets the corner values of the popup content view.
+	///
+	/// Set to `nil` to use the system corner configuration.
+	///
+	/// - Note: Only set this in cases where the default system behavior is insufficient.
+	///
+	/// - Parameter corners: The corner values of the popup content view.
+	func popupContentCornerValues(_ corners: LNPopupViewCorners?) -> some View {
+		environment(\.popupContentCornerValues, ^?corners)
 	}
 	
 	/// Gives a low-level access to the `LNPopupContentView` object for customization, beyond what is exposed by LNPopupUI.

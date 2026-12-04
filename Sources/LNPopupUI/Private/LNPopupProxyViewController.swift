@@ -287,6 +287,9 @@ internal class LNPopupProxyViewController<Content, PopupContent> : UIHostingCont
 				if let closeButtonPositioning = self.currentPopupState.environment.popupCloseButtonPositioning?.consume(self) {
 					target.popupContentView.popupCloseButtonPositioning = closeButtonPositioning
 				}
+				if let closeButtonLayoutMargins = self.currentPopupState.environment.popupCloseButtonLayoutMargins?.consume(self) {
+					target.popupContentView.closeButtonLayoutMargins = closeButtonLayoutMargins
+				}
 				if let interactionStyle = self.currentPopupState.environment.popupInteractionStyle?.consume(self) {
 					target.popupInteractionStyle = interactionStyle
 				}
@@ -371,6 +374,10 @@ internal class LNPopupProxyViewController<Content, PopupContent> : UIHostingCont
 				
 				if let popupContentAllowsContentTransition = self.currentPopupState.environment.popupContentAllowsContentTransition?.consume(self) {
 					target.popupContentView.allowsContentTransition = popupContentAllowsContentTransition
+				}
+				
+				if let popupContentCornerValues = self.currentPopupState.environment.popupContentCornerValues?.consume(self) {
+					target.popupContentView.cornerValues = popupContentCornerValues
 				}
 				
 				if let barImageShadow = self.currentPopupState.environment.popupBarImageShadow?.consume(self) {

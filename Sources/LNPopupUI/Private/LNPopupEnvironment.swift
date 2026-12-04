@@ -76,6 +76,7 @@ internal extension EnvironmentValues {
 	@Entry var popupInteractionStyle: LNPopupEnvironmentConsumer<UIViewController.PopupInteractionStyle>?
 	@Entry var popupCloseButtonStyle: LNPopupEnvironmentConsumer<LNPopupCloseButton.Style>?
 	@Entry var popupCloseButtonPositioning: LNPopupEnvironmentConsumer<LNPopupCloseButton.Positioning>?
+	@Entry var popupCloseButtonLayoutMargins: LNPopupEnvironmentNullableConsumer<NSDirectionalEdgeInsets>?
 	@Entry var popupBarStyle: LNPopupEnvironmentConsumer<LNPopupBar.Style>?
 	@Entry var popupBarProgressViewStyle: LNPopupEnvironmentConsumer<LNPopupBar.ProgressViewStyle>?
 	@Entry var popupBarMarqueeScrollEnabled: LNPopupEnvironmentConsumer<Bool>?
@@ -102,6 +103,7 @@ internal extension EnvironmentValues {
 	@Entry var popupBarCustomBarPrefersFullBarWidth: LNPopupEnvironmentConsumer<Bool>?
 	@Entry var popupBarInheritsBottomBarMetrics: LNPopupEnvironmentConsumer<Bool>?
 	@Entry var popupContentAllowsContentTransition: LNPopupEnvironmentConsumer<Bool>?
+	@Entry var popupContentCornerValues: LNPopupEnvironmentNullableConsumer<LNPopupViewCorners>?
 	@Entry var popupOpensOverSplitView: LNPopupEnvironmentConsumer<Bool>?
 	@Entry var popupBarAvoidsSplitViewPrimaryColumn: LNPopupEnvironmentConsumer<Bool>?
 	
