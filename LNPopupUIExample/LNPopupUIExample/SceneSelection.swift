@@ -151,14 +151,13 @@ struct SceneSelection: View {
 							.labelStyle(.iconOnly)
 #endif
 					}
-					.deviceAppropriateModalPresentation(isPresented: $settingsPresented, content: {
-						SettingsNavView()
-							.frame(minWidth: verticalSizeClass == .regular && horizontalSizeClass == .regular ? 375 : nil, minHeight: verticalSizeClass == .regular && horizontalSizeClass == .regular ? 600 : nil)
-					})
 				}
 			}
 			.navigationBarTitleDisplayMode(.inline)
 		}
+		.fullScreenCover(isPresented: $settingsPresented, content: {
+			SettingsNavView()
+		})
 		.fullScreenCover(isPresented: $tabnavPresented, content: {
 			TabNavView(demoContent: DemoContent()) {
 				tabnavPresented.toggle()

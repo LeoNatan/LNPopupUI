@@ -20,6 +20,7 @@
 		39D6C8C72B2D06E000F53E70 /* LNTouchVisualizer in Embed Frameworks */ = {isa = PBXBuildFile; productRef = 39D6C8C52B2D06DA00F53E70 /* LNTouchVisualizer */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		39DB6D4B30214191004B9A34 /* SwiftUIIntrospect in Frameworks */ = {isa = PBXBuildFile; productRef = 39DB6D4A30214191004B9A34 /* SwiftUIIntrospect */; };
 		39E18E3C24F059F50096391B /* LNPopupUI in Embed Frameworks */ = {isa = PBXBuildFile; productRef = 39E18E3A24F059F50096391B /* LNPopupUI */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		39F2C36E30C2772100E4FD5A /* Settings.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 39F2C36D30C2772100E4FD5A /* Settings.xcassets */; };
 		39F93B352863104000BAE9A9 /* LNPopupUI in Frameworks */ = {isa = PBXBuildFile; productRef = 39E18E3A24F059F50096391B /* LNPopupUI */; };
 /* End PBXBuildFile section */
 
@@ -52,6 +53,7 @@
 		398404E925003925006C9011 /* SceneSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneSelection.swift; sourceTree = "<group>"; };
 		39A8BE92300B478E001B1E10 /* LNPopupUI.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = LNPopupUI.icon; sourceTree = "<group>"; };
 		39D6C89A2B2CC40A00F53E70 /* LNPopupUIExample.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LNPopupUIExample.entitlements; sourceTree = "<group>"; };
+		39F2C36D30C2772100E4FD5A /* Settings.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Settings.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -85,6 +87,7 @@
 				3973F1232CD5902400A9D40F /* SettingKeys.h */,
 				3973F1242CD5902400A9D40F /* SettingKeys.m */,
 				3973F1252CD5902400A9D40F /* SettingsViewController.swift */,
+				39F2C36D30C2772100E4FD5A /* Settings.xcassets */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -223,6 +226,7 @@
 			files = (
 				395781E124DC5D2800A604D1 /* LaunchScreen.storyboard in Resources */,
 				39A8BE93300B478E001B1E10 /* LNPopupUI.icon in Resources */,
+				39F2C36E30C2772100E4FD5A /* Settings.xcassets in Resources */,
 				395781DB24DC5D2800A604D1 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
