@@ -41,6 +41,7 @@ internal struct LNPopupContainerViewWrapper<Content, PopupContent>: UIViewContro
 	
 	func makeUIViewController(context: UIViewControllerRepresentableContext<LNPopupContainerViewWrapper>) -> LNPopupProxyViewController<Content, PopupContent> {
 		let rv = LNPopupProxyViewController<Content, PopupContent>(rootView: passthroughContent)
+		rv.view.backgroundColor = nil
 		let state = self.state(context: context)
 		rv.handlePopupState(state)
 		return rv

@@ -40,7 +40,7 @@ internal class LNPopupBarTitleViewAdapter: UIHostingController<TitleContentView>
 	}
 }
 
-internal class LNPopupBarItemAdapter: UIHostingController<AnyView> {
+internal class LNPopupBarItemLegacyAdapter: UIHostingController<AnyView> {
 	let updater: ([UIBarButtonItem]?) -> Void
 	var doneUpdating = false
 	
@@ -75,6 +75,64 @@ internal class LNPopupBarItemAdapter: UIHostingController<AnyView> {
 		if let nav = self.children.first as? UINavigationController {
 			self.updater(nav.topViewController?.toolbarItems)
 		}
+	}
+}
+
+@available(iOS 27.0, *)
+fileprivate class LNPopupBarItemHostingController: UIHostingController<AnyView> {
+	var toolbarItemsDidChange: (([UIBarButtonItem]?) -> Void)?
+	
+	@objc(_ln_popupUIRequiresZeroInsets) let popupUIRequiresZeroInsets = true
+	
+	override func setToolbarItems(_ toolbarItems: [UIBarButtonItem]?, animated: Bool) {
+		super.setToolbarItems(toolbarItems, animated: animated)
+		
+		toolbarItemsDidChange?(toolbarItems)
+	}
+}
+
+@available(iOS 27.0, *)
+internal class LNPopupBarItemAdapter: UINavigationController {
+	fileprivate let hostingController: LNPopupBarItemHostingController
+	let updater: ([UIBarButtonItem]?) -> Void
+	
+	@objc(_ln_popupUIRequiresZeroInsets) let popupUIRequiresZeroInsets = true
+	
+	@objc var overrideSizeClass: UIUserInterfaceSizeClass = .regular {
+		didSet {
+			traitOverrides.verticalSizeClass = overrideSizeClass
+		}
+	}
+	
+	var rootView: AnyView {
+		get {
+			hostingController.rootView
+		}
+		set {
+			hostingController.rootView = newValue
+		}
+	}
+	
+	required init(rootView: AnyView, updater: @escaping ([UIBarButtonItem]?) -> Void) {
+		self.hostingController = LNPopupBarItemHostingController(rootView: rootView)
+		self.updater = updater
+		
+		super.init(nibName: nil, bundle: nil)
+		
+		hostingController.safeAreaRegions = []
+		hostingController.toolbarItemsDidChange = { [weak self] toolbarItems in
+			self?.updater(toolbarItems)
+		}
+		
+		setNavigationBarHidden(true, animated: false)
+		setToolbarHidden(true, animated: false)
+		setViewControllers([hostingController], animated: false)
+		
+		traitOverrides.verticalSizeClass = overrideSizeClass
+	}
+	
+	required init?(coder aDecoder: NSCoder) {
+		fatalError("init(coder:) has not been implemented")
 	}
 }
 
@@ -128,7 +186,7 @@ func barItemContainer<Content: View>(@ViewBuilder _ content: () -> Content) -> A
 		}
 	}
 	
-	return AnyView(NavigationView(content: content).navigationViewStyle(.stack))
+	return barItemNavigationContainer(content)
 }
 
 func barItemContainer<Content: ToolbarContent>(@ToolbarContentBuilder _ content: () -> Content) -> AnyView {
@@ -142,6 +200,15 @@ func barItemContainer<Content: ToolbarContent>(_ content: Content) -> AnyView {
 		}.font(.body)
 	}
 	
+	return barItemNavigationContainer(content)
+}
+
+fileprivate
+func barItemNavigationContainer<Content: View>(_ content: () -> Content) -> AnyView {
+	if #available(iOS 27.0, *) {
+		return AnyView(content())
+	}
+	
 	return AnyView(NavigationView(content: content).navigationViewStyle(.stack))
 }
 
@@ -149,13 +216,20 @@ internal
 func createOrUpdateBarItemAdapter(in popupItem: LNPopupItem, key: String, buttonKeyPath: ReferenceWritableKeyPath<LNPopupItem, [UIBarButtonItem]?>, userNavigationViewWrapper anyView: AnyView?, for popupBar: LNPopupBar) {
 	if let anyView {
 		let anyView = AnyView(anyView.accentTintIfNeeded(popupBar.tintColor))
-		if let adapter = popupItem.value(forKey: key) as? LNPopupBarItemAdapter {
+		let updater: ([UIBarButtonItem]?) -> Void = { [weak popupItem] buttonItems in
+			guard let popupItem, popupItem[keyPath: buttonKeyPath] != buttonItems else { return }
+			popupItem[keyPath: buttonKeyPath] = buttonItems
+		}
+		if #available(iOS 27.0, *) {
+			if let adapter = popupItem.value(forKey: key) as? LNPopupBarItemAdapter {
+				adapter.rootView = anyView
+			} else {
+				popupItem.setValue(LNPopupBarItemAdapter(rootView: anyView, updater: updater), forKey: key)
+			}
+		} else if let adapter = popupItem.value(forKey: key) as? LNPopupBarItemLegacyAdapter {
 			adapter.rootView = anyView
 		} else {
-			let adapter = LNPopupBarItemAdapter(rootView: anyView) { [weak popupItem] buttonItems in
-				guard let popupItem, popupItem[keyPath: buttonKeyPath] != buttonItems else { return }
-				popupItem[keyPath: buttonKeyPath] = buttonItems
-			}
+			let adapter = LNPopupBarItemLegacyAdapter(rootView: anyView, updater: updater)
 			if #available(iOS 16.4, *) {
 				adapter.safeAreaRegions = []
 			}
