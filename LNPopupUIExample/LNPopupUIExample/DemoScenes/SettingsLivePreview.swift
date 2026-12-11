@@ -13,6 +13,11 @@ import LNPopupController
 struct SettingsLivePreview: View {
 	var body: some View {
 		SettingsLivePreviewRepresentable()
+		//SwiftUI is a buggy mess
+			.background {
+				Image("background")
+					.resizable()
+			}
 	}
 }
 
@@ -77,6 +82,7 @@ fileprivate struct SettingsLivePreviewContent: View {
 		Image("background")
 			.resizable()
 			.aspectRatio(contentMode: .fill)
+			.drawingGroup()
 			.ignoresSafeArea()
 			.frame(maxWidth: .infinity, maxHeight: .infinity)
 			.popup(isBarPresented: $isBarPresented) {

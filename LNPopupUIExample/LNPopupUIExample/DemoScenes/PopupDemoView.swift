@@ -504,8 +504,8 @@ struct FloatingBackgroundEffectModifier: ViewModifier {
 	let barStyle: LNPopupBar.Style
 	
 	@ViewBuilder func body(content: Content) -> some View {
-		if blurEffectStyle != .default && (barStyle == .floating || barStyle == .default && ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 17) {
-			content.popupBarFloatingBackgroundEffect(UIBlurEffect(style: blurEffectStyle))
+		if let floatingBackgroundEffect = UIVisualEffect.currentPopupFloatingBackground, barStyle.isEffectivelyFloating || UIVisualEffect.currentPopupBackground == nil {
+			content.popupBarFloatingBackgroundEffect(floatingBackgroundEffect)
 		} else {
 			content
 		}
@@ -517,13 +517,20 @@ struct BackgroundEffectModifier: ViewModifier {
 	let barStyle: LNPopupBar.Style
 	
 	@ViewBuilder func body(content: Content) -> some View {
-		if blurEffectStyle != .default && (barStyle != .floating) && (barStyle != .default || ProcessInfo.processInfo.operatingSystemVersion.majorVersion < 17) {
+		if !barStyle.isEffectivelyFloating, let backgroundEffect = UIVisualEffect.currentPopupBackground {
 			content
 				.popupBarInheritsAppearanceFromDockingView(false)
-				.popupBarBackgroundEffect(UIBlurEffect(style: blurEffectStyle))
+				.popupBarBackgroundEffect(backgroundEffect)
 		} else {
 			content
 		}
+	}
+}
+
+fileprivate
+extension LNPopupBar.Style {
+	var isEffectivelyFloating: Bool {
+		self == .floating || self == .floatingCompact || self == .default && ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 17
 	}
 }
 
